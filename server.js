@@ -27,7 +27,12 @@ async function audit(userId, action, details) {
   await pool.execute('INSERT INTO nhat_ky_he_thong(ma_tai_khoan,hanh_dong,chi_tiet) VALUES(?,?,?)',[userId,action,details||null]);
 }
 
-app.get('/api/health', asyncRoute(async(req,res)=>{ await pool.query('SELECT 1'); res.json({ok:true,database:true}); }));
+// Health check không phụ thuộc database để Railway xác nhận tiến trình web đã chạy.
+app.get('/health', (req, res) => res.status(200).json({ ok: true }));
+app.get('/api/health', asyncRoute(async(req,res)=>{
+  await pool.query('SELECT 1');
+  res.json({ ok: true, database: true });
+}));
 app.post('/api/auth/login', asyncRoute(async(req,res)=>{
   const {username,password}=req.body||{};
   if(!username||!password) return res.status(400).json({error:'Nhập tài khoản và mật khẩu.'});
@@ -118,6 +123,18 @@ app.get('/api/board/reports',auth,allow(roles.board),asyncRoute(async(req,res)=>
 app.get('/api/board/students',auth,allow(roles.board),asyncRoute(async(req,res)=>{const [rows]=await pool.query('SELECT ma_so_sinh_vien AS student_code,ho_ten AS full_name,ten_lop AS class_name,khoa AS faculty FROM sinh_vien ORDER BY ma_so_sinh_vien');res.json(rows);}));
 app.get('/api/board/rooms',auth,allow(roles.board),asyncRoute(async(req,res)=>{const [rows]=await pool.query(`SELECT p.ma_phong_ky_tuc AS room_code,p.suc_chua AS capacity,p.trang_thai AS status,k.ten_khu AS area_name,(SELECT COUNT(*) FROM dang_ky d WHERE d.ma_phong=p.ma_phong AND d.trang_thai='da_duyet') occupied FROM phong p JOIN khu k ON k.ma_khu=p.ma_khu ORDER BY k.ten_khu,p.ma_phong_ky_tuc`);res.json(rows);}));
 
-app.use((err,req,res,next)=>{console.error(err);if(err.code==='ER_DUP_ENTRY')return res.status(409).json({error:'Dữ liệu đã tồn tại (mã hoặc tài khoản bị trùng).'});if(err.code==='ER_NO_REFERENCED_ROW_2')return res.status(400).json({error:'Dữ liệu liên kết không tồn tại.'});res.status(500).json({error:'Lỗi máy chủ. Kiểm tra terminal để biết chi tiết.'});});
+app.use((err,req,res,next)=>{
+  console.error(err);
+  if(err.code==='ER_DUP_ENTRY') return res.status(409).json({error:'Dữ liệu đã tồn tại (mã hoặc tài khoản bị trùng).'});
+  if(err.code==='ER_NO_REFERENCED_ROW_2') return res.status(400).json({error:'Dữ liệu liên kết không tồn tại.'});
+  res.status(500).json({error:'Lỗi máy chủ. Kiểm tra Railway Logs để biết chi tiết.'});
+});
+
+// API không tồn tại trả JSON 404, không trả nhầm giao diện HTML.
+app.use('/api', (req,res) => res.status(404).json({ error: 'API endpoint không tồn tại.' }));
 app.get('*',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-const port=Number(process.env.PORT||3000);app.listen(port,()=>console.log(`Website KTX chạy tại http://localhost:${port}`));
+
+const port = Number(process.env.PORT || 3000);
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Website KTX đang lắng nghe trên 0.0.0.0:${port}`);
+});
