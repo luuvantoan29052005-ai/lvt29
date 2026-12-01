@@ -15,6 +15,7 @@ const pool = mysql.createPool({
   decimalNumbers: true,
   enableKeepAlive: true,
   keepAliveInitialDelay: 0
+  allowPublicKeyRetrieval: true,
 });
 
 module.exports = pool;
