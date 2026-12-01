@@ -1,19 +1,20 @@
 {
-  "name": "ql_ky_tuc_xa",
+  "name": "ktx-management-system",
   "version": "1.0.0",
-  "description": "Website quan ly ky tuc xa",
+  "private": true,
+  "description": "He thong quan ly ky tuc xa voi 3 vai tro",
   "main": "server.js",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
-    "dev": "node --env-file-if-exists=.env --watch server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node scripts/seed.js"
   },
-  "type": "commonjs",
   "dependencies": {
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "mysql2": "^3.24.6"
-  },
-  "engines": {
-    "node": ">=20.6.0"
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.12.0"
   }
 }

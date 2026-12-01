@@ -1,24 +1,18 @@
 
-const mysql = require('mysql2');
-require('dotenv').config();
+const mysql = require('mysql2/promise');
 
-const connection = mysql.createConnection({
-    host: process.env.DB_HOST || '127.0.0.1',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'ql_ky_tuc_xa',
-    port: Number(process.env.DB_PORT || 3307),
-    connectTimeout: 10000,
-    charset: 'utf8mb4'
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT || 3306),
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'ql_ky_tuc_xa_moi',
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+  charset: 'utf8mb4',
+  decimalNumbers: true,
+  allowPublicKeyRetrieval: true
 });
 
-connection.connect((err) => {
-    if (err) {
-        console.error('Kết nối Database thất bại:', err.message);
-        return;
-    }
-
-    console.log('Kết nối Database thành công!');
-});
-
-module.exports = connection;
+module.exports = pool;
