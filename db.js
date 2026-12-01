@@ -11,7 +11,7 @@ const pool = mysql.createPool({
 
   password: process.env.DB_PASSWORD || process.env.MYSQLPASSWORD || '',
 
-  database: process.env.DB_NAME || process.env.MYSQLDATABASE || 'ql_ky_tuc_xa_moi',
+database: process.env.DB_NAME || process.env.MYSQLDATABASE || 'railway',
 
   waitForConnections: true,
   connectionLimit: 10,
