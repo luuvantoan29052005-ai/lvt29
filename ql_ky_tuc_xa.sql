@@ -1,8 +1,4 @@
-CREATE DATABASE IF NOT EXISTS ql_ky_tuc_xa_moi
-CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-USE ql_ky_tuc_xa_moi;
-
+USE test;
 CREATE TABLE IF NOT EXISTS tai_khoan (
     ma_tai_khoan BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     ten_dang_nhap VARCHAR(50) NOT NULL UNIQUE,
